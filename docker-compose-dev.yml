@@ -15,7 +15,6 @@ networks:
     external: false
 
 services:
-  #connected-systems-api:
   #  connected-systems-api:
   #    image: 52north/connected-systems-pygeoapi:local
   #    build:
@@ -26,7 +25,11 @@ services:
   #      CSA_SERVER_BIND_PORT: 5000
   #      CSA_CORS_ALLOW_ORIGIN: "*"
   #      CSA_QUART_AUTH_BASIC_READ: "false"
+  #      CSA_QUART_AUTH_BASIC_READ_USERNAME: "${API_USERNAME:-test}"
+  #      CSA_QUART_AUTH_BASIC_READ_PASSWORD: "${API_PASSWORD:-test}"
   #      CSA_QUART_AUTH_BASIC_READWRITE: "false"
+  #      CSA_QUART_AUTH_BASIC_READWRITE_USERNAME: "${API_USERNAME:-test}"
+  #      CSA_QUART_AUTH_BASIC_READWRITE_PASSWORD: "${API_PASSWORD:-test}"
   #      CSA_DYNAMIC-RESOURCES_CSA-PART1_PROVIDER_HOST: es01
   #      CSA_DYNAMIC-RESOURCES_CSA-PART1_PROVIDER_PASSWORD: password
   #      CSA_DYNAMIC-RESOURCES_CSA-PART1_PROVIDER_USER: elastic
@@ -61,7 +64,7 @@ services:
     volumes:
       - postgresdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -d csa -U timescaledb"]
+      test: [ "CMD-SHELL", "pg_isready -d csa -U timescaledb" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -113,7 +116,7 @@ services:
         echo "All done!";
       '
     healthcheck:
-      test: ["CMD-SHELL", "[ -f config/certs/es01/es01.crt ]"]
+      test: [ "CMD-SHELL", "[ -f config/certs/es01/es01.crt ]" ]
       interval: 1s
       timeout: 5s
       retries: 120
@@ -153,11 +156,7 @@ services:
         soft: -1
         hard: -1
     healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "curl -s --cacert config/certs/ca/ca.crt https://localhost:9200 | grep -q 'missing authentication credentials'",
-        ]
+      test: [ "CMD-SHELL", "curl -s --cacert config/certs/ca/ca.crt https://localhost:9200 | grep -q 'missing authentication credentials'" ]
       interval: 10s
       timeout: 10s
       retries: 120
@@ -184,11 +183,7 @@ services:
       - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=c34d38b3a14956121ff2170e5030b471551370178f43e5626eec58b04a30fae2
       - XPACK_REPORTING_ENCRYPTIONKEY=c34d38b3a14956121ff2170e5030b471551370178f43e5626eec58b04a30fae2
     healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "curl -s -I http://localhost:5601 | grep -q 'HTTP/1.1 302 Found'",
-        ]
+      test: [ "CMD-SHELL", "curl -s -I http://localhost:5601 | grep -q 'HTTP/1.1 302 Found'" ]
       interval: 10s
       timeout: 10s
       retries: 120

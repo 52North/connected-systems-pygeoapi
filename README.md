@@ -55,13 +55,16 @@ configuration is required for a standard local setup.
 
 ## Docker
 
-Build Docker image for Connected Systems server. Still needs the backend as in [`Start the backends`](#1-start-the-backends)
+Build Docker image for Connected Systems server. 
 
 ```commandline
 docker build -t connected-systems-pygeoapi .
 ```
 
 The container serves the API via [`hypercorn`](hypercorn.conf.py) on port `5000`.
+
+Still needs the backend as in [`Start the backends`](#1-start-the-backends).
+Uncomment the `connected-systems-api` service in `docker-compose-dev.yml` to run the complete setup with web service and backend.
 
 ## Example Data
 

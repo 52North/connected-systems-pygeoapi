@@ -69,9 +69,19 @@ Uncomment the `connected-systems-api` service in `docker-compose-dev.yml` to run
 ## Example Data
 
 You can insert example data into a running instance using the
-[simulator](./tools/simulator/simulator.py). Set up a separate Python environment for it and
-install its [dependencies](./tools/simulator/requirements.txt). The number of observations to
+[simulator](./tools/simulator/simulator.py). The number of observations to
 insert (`num_of_obs_to_insert`) can be adjusted inside `simulator.py`.
+
+```commandline
+cd ./tools/simulator
+uv run simulator.py
+```
+or
+
+```commandline
+cd ./tools/simulator
+python simulator.py
+```
 
 ## Usage
 

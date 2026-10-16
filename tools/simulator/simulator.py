@@ -1,39 +1,53 @@
+import base64
+import json
 import random
+import sys
+import urllib.error
+import urllib.request
 import uuid
 from datetime import datetime as DateTime
 from time import sleep
 from typing import Dict
-
-import requests
-from requests.auth import HTTPBasicAuth
-from tqdm import tqdm
 
 last_result = 10
 
 url_stub = "http://localhost:5000"
 num_of_obs_to_insert = 500
 
-THREAD_POOL = 16
-
-# This is how to create a reusable connection pool with python requests.
-session = requests.Session()
-session.mount(
-    'https://',
-    requests.adapters.HTTPAdapter(pool_maxsize=THREAD_POOL,
-                                  max_retries=3,
-                                  pool_block=True)
-)
-
 
 def post(path: str, payload: dict, content_type: str = "application/json"):
     url = url_stub + path
-    headers = {"Content-Type": content_type}
-    basic = HTTPBasicAuth('test', 'test')
-    response = requests.request("POST", url, json=payload, headers=headers, auth=basic)
-    if response.status_code != 201:
-        print(response)
-        print(response.text)
+    data = json.dumps(payload).encode("utf-8")
+    basic = base64.b64encode(b"test:test").decode("ascii")
+    request = urllib.request.Request(
+        url,
+        data=data,
+        method="POST",
+        headers={
+            "Content-Type": content_type,
+            "Authorization": f"Basic {basic}",
+        },
+    )
+    try:
+        response = urllib.request.urlopen(request)
+        status = response.status
+        body = response.read().decode("utf-8")
+    except urllib.error.HTTPError as error:
+        status = error.code
+        body = error.read().decode("utf-8")
+    if status != 201:
+        print(status)
+        print(body)
 
+
+def progress(iterable, total: int):
+    sys.stdout.write(f"start inserting {total} observations\n")
+    for index, item in enumerate(iterable, start=1):
+        yield item
+        sys.stdout.write(f"\r{index}/{total}")
+        sys.stdout.flush()
+    sys.stdout.write("\n")
+    sys.stdout.write(f"finished inserting {total} observations\n")
 
 def gen_observation(datastream_id: str) -> dict:
     # see https://docs.ogc.org/DRAFTS/23-002r0.html#clause-json-observation
@@ -179,7 +193,7 @@ def run():
     datastream = gen_datastream(system)
     post(f"/systems/{system['id']}/datastreams", datastream)
 
-    for _ in tqdm(range(num_of_obs_to_insert)):
+    for _ in progress(range(num_of_obs_to_insert), num_of_obs_to_insert):
         post(f"/datastreams/{datastream['id']}/observations", gen_observation(datastream['id']), "application/json")
         sleep(100 / 1000)
 

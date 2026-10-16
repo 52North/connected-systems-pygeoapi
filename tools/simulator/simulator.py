@@ -10,9 +10,8 @@ from tqdm import tqdm
 
 last_result = 10
 
-# url_stub = "http://connected-systems.docker.srv.int.52north.org"
 url_stub = "http://localhost:5000"
-num_of_obs_to_insert = 1_000_000
+num_of_obs_to_insert = 500
 
 THREAD_POOL = 16
 
